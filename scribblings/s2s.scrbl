@@ -75,5 +75,6 @@ telemetry came from) re-enters as a fresh chain and oscillates.
 Configure downlink traffic on its own messages/topics - the E2E test
 (@tt{test/s2s-e2e.rkt}) demonstrates the uplink/downlink split.
 
-Roadmap: SocketCAN transport, ARXML mapping import, per-route QoS
+SocketCAN transport runs on the @tt{canbus} package (@racket[run-can-bridge!]).
+Roadmap: ARXML mapping import, per-route QoS
 (debounce, deadband), a config-file loader.

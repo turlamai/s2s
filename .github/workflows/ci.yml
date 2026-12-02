@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        racket-version: ["stable"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Bogdanp/setup-racket@v1.11
+        with:
+          architecture: x64
+          distribution: full
+          variant: CS
+          version: ${{ matrix.racket-version }}
+      - name: Create virtual CAN interface (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo modprobe vcan
+          # vcan pulls in the CAN core but not the raw-protocol handler;
+          # without can_raw, socket(AF_CAN, SOCK_RAW, CAN_RAW) answers
+          # EPROTONOSUPPORT
+          sudo modprobe can_raw
+          sudo ip link add dev vcan0 type vcan
+          sudo ip link set up vcan0
+          ip -d link show vcan0
+      - name: Install package
+        run: raco pkg install --auto --batch --link "${{ github.workspace }}"
+      - name: Run tests
+        # Directory arguments skip test/ (it is in test-omit-paths), so
+        # name the test files explicitly; bash expands the glob on all
+        # three runners.
+        shell: bash
+        run: raco test . test/*.rkt
+      - name: Check package dependencies
+        run: raco setup --check-pkg-deps s2s
+      - name: Build documentation
+        run: raco setup --doc-build s2s || raco setup s2s
