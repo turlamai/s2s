@@ -5,7 +5,8 @@
 ;; Layers, bottom to top:
 ;;   (s2s route)          routing engine: route DSL, member paths,
 ;;                        transforms, per-target merged state
-;;   (s2s binding can)    CAN frames via the dbc package
+;;   (s2s binding can)    CAN frames via the dbc package, with real
+;;                        SocketCAN delivery on the canbus package
 ;;   (s2s binding dds)    DDS topics via the dds package
 ;;   (s2s binding someip) SOME/IP events via the someip package
 
